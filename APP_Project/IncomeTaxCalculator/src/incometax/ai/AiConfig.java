@@ -2,26 +2,21 @@ package incometax.ai;
 
 import incometax.config.Settings;
 
-/**
- * Gemini settings, read from {@code ai.properties} on the classpath (copy
- * {@code resources/ai.properties.example} to {@code resources/ai.properties}).
- * Environment variables GEMINI_API_KEY and GEMINI_MODEL override the file.
- */
+/** Gemini settings: GEMINI_API_KEY and GEMINI_MODEL from the .env file. */
 public final class AiConfig {
-    /** A stable Flash model; Google retires model names often, so this can be changed in ai.properties. */
+    /** A stable Flash model; Google retires model names often, so GEMINI_MODEL can override it. */
     public static final String DEFAULT_MODEL = "gemini-3.8-flash";
-    private static final Settings SETTINGS = Settings.load("/ai.properties");
 
     private AiConfig() {
     }
 
     /** The API key, or null when none is set. */
     public static String apiKey() {
-        return SETTINGS.get("GEMINI_API_KEY", "gemini.apiKey");
+        return Settings.get("GEMINI_API_KEY");
     }
 
     public static String model() {
-        String model = SETTINGS.get("GEMINI_MODEL", "gemini.model");
+        String model = Settings.get("GEMINI_MODEL");
         return model == null ? DEFAULT_MODEL : model;
     }
 

@@ -6,30 +6,20 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
-/**
- * Database connection settings, read from {@code db.properties} on the classpath
- * (copy {@code resources/db.properties.example} to {@code resources/db.properties}).
- * Environment variables TAXDB_URL, TAXDB_USER and TAXDB_PASSWORD override the file.
- */
+/** Database connection settings: TAXDB_URL, TAXDB_USER and TAXDB_PASSWORD from the .env file. */
 public final class DatabaseConfig {
-    private static final Settings SETTINGS = Settings.load("/db.properties");
-
     private DatabaseConfig() {
     }
 
     public static Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(
-                setting("TAXDB_URL", "db.url"),
-                setting("TAXDB_USER", "db.user"),
-                setting("TAXDB_PASSWORD", "db.password"));
+        return DriverManager.getConnection(setting("TAXDB_URL"), setting("TAXDB_USER"), setting("TAXDB_PASSWORD"));
     }
 
-    private static String setting(String envName, String propertyName) throws SQLException {
-        String value = SETTINGS.get(envName, propertyName);
+    private static String setting(String name) throws SQLException {
+        String value = Settings.get(name);
         if (value == null) {
-            throw new SQLException("Database setting '" + propertyName + "' is missing. Copy "
-                    + "resources/db.properties.example to resources/db.properties and fill it in, "
-                    + "or set the " + envName + " environment variable.");
+            throw new SQLException("Database setting " + name + " is missing. Copy .env.example to .env "
+                    + "at the project root and fill it in, or set the " + name + " environment variable.");
         }
         return value;
     }
