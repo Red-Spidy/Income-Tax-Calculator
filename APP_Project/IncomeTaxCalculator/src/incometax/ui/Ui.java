@@ -41,6 +41,11 @@ final class Ui {
         return component;
     }
 
+    /** An amount as plain digits for an edit box: 1275000.0 -> "1275000", 12.5 -> "12.5". */
+    static String plain(double amount) {
+        return java.math.BigDecimal.valueOf(amount).stripTrailingZeros().toPlainString();
+    }
+
     /** Parses a rupee amount typed by the user, allowing commas, spaces and a leading ₹. */
     static double parseAmount(String text) {
         double value = Double.parseDouble(text.replaceAll("[₹,\\s]", ""));

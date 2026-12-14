@@ -14,7 +14,6 @@ import javax.swing.table.TableRowSorter;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -161,7 +160,7 @@ final class RecordsPanel extends JPanel {
         TaxRecord record = selectedRecord();
         if (record == null) return;
         JTextField name = new JTextField(record.name(), 18);
-        JTextField income = new JTextField(BigDecimal.valueOf(record.income()).stripTrailingZeros().toPlainString(), 18);
+        JTextField income = new JTextField(Ui.plain(record.income()), 18);
         JPanel form = new JPanel(new GridLayout(0, 1, 0, 4));
         form.add(new JLabel("Name"));
         form.add(name);
