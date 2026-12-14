@@ -39,6 +39,29 @@ public class TaxCalculatorTest {
         // taxable 6Cr: 1,78,12,500 + 37% surcharge = 2,44,03,125 -> +4% cess
         check("old: 37% surcharge above 5Cr", Regime.OLD, 6_00_50_000, 2_53_79_250);
 
+        // ---- Breakdown parts ----
+        TaxBreakdown b = TaxCalculator.breakdown(Regime.NEW, 13_00_000);
+        checkValue("new 13L: standard deduction", b.standardDeduction(), 75_000);
+        checkValue("new 13L: taxable income", b.taxableIncome(), 12_25_000);
+        checkValue("new 13L: slab tax", b.slabTax(), 63_750);
+        checkValue("new 13L: rebate (marginal relief)", b.rebate(), 38_750);
+        checkValue("new 13L: surcharge", b.surcharge(), 0);
+        checkValue("new 13L: cess", b.cess(), 1_000);
+        checkValue("new 13L: total", b.totalTax(), 26_000);
+        checkValue("new 13L: monthly tax", b.monthlyTax(), 26_000 / 12.0);
+        checkValue("new 13L: effective rate %", b.effectiveRatePercent(), 2.0);
+        checkValue("new 50.85L: surcharge after marginal relief",
+                TaxCalculator.breakdown(Regime.NEW, 50_85_000).surcharge(), 7_000);
+        checkValue("old 5.5L: full rebate", TaxCalculator.breakdown(Regime.OLD, 5_50_000).rebate(), 12_500);
+        checkValue("zero income: effective rate", TaxCalculator.breakdown(Regime.NEW, 0).effectiveRatePercent(), 0);
+        for (Regime regime : Regime.values()) {
+            for (double gross : new double[]{0, 5_50_001, 13_00_000, 50_85_000, 6_00_75_000}) {
+                TaxBreakdown x = TaxCalculator.breakdown(regime, gross);
+                checkValue("parts add up (" + regime + ", " + gross + ")",
+                        x.slabTax() - x.rebate() + x.surcharge() + x.cess(), x.totalTax());
+            }
+        }
+
         // ---- Invalid input ----
         expectRejected("negative income", -1);
         expectRejected("NaN income", Double.NaN);
@@ -56,6 +79,16 @@ public class TaxCalculatorTest {
         } else {
             failed++;
             System.out.printf("FAIL  %s: expected %.2f but got %.2f%n", name, expectedTax, actual);
+        }
+    }
+
+    private static void checkValue(String name, double actual, double expected) {
+        if (Math.abs(actual - expected) < 0.005) {
+            passed++;
+            System.out.println("PASS  " + name);
+        } else {
+            failed++;
+            System.out.printf("FAIL  %s: expected %.2f but got %.2f%n", name, expected, actual);
         }
     }
 

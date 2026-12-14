@@ -49,13 +49,26 @@ public final class TaxCalculator {
 
     /** Total tax payable (including surcharge and cess) on a gross annual salary, rounded to paise. */
     public static double calculateTax(Regime regime, double grossIncome) {
+        return breakdown(regime, grossIncome).totalTax();
+    }
+
+    /** Every step of the calculation for a gross annual salary; the total is rounded to paise. */
+    public static TaxBreakdown breakdown(Regime regime, double grossIncome) {
         if (Double.isNaN(grossIncome) || Double.isInfinite(grossIncome) || grossIncome < 0) {
             throw new IllegalArgumentException("Income must be a non-negative number: " + grossIncome);
         }
         Rules rules = rulesFor(regime);
-        double taxable = Math.max(0, grossIncome - rules.standardDeduction());
+        double deduction = Math.min(grossIncome, rules.standardDeduction());
+        double taxable = grossIncome - deduction;
+        double slabTax = slabTax(rules, taxable);
+        double taxAfterRebate = taxAfterRebate(rules, taxable);
         double taxWithSurcharge = applySurcharge(rules, taxable);
-        return Math.round(taxWithSurcharge * (1 + CESS_RATE) * 100) / 100.0;
+        double total = Math.round(taxWithSurcharge * (1 + CESS_RATE) * 100) / 100.0;
+        return new TaxBreakdown(regime, grossIncome, deduction, taxable, slabTax,
+                slabTax - taxAfterRebate,
+                taxWithSurcharge - taxAfterRebate,
+                total - taxWithSurcharge,
+                total);
     }
 
     private static Rules rulesFor(Regime regime) {
