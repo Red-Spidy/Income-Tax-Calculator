@@ -3,8 +3,9 @@
 bin/
 out/
 
-# Local database credentials (see resources/db.properties.example)
+# Local credentials (see resources/*.properties.example)
 db.properties
+ai.properties
 
 # IntelliJ per-user files
 .idea/workspace.xml

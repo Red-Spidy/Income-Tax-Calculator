@@ -1,0 +1,9 @@
+# Copy this file to ai.properties (same folder) and add your Gemini API key
+# (create one at https://aistudio.google.com/apikey).
+# ai.properties is gitignored, so your key stays out of git.
+# Environment variables GEMINI_API_KEY and GEMINI_MODEL override these values.
+gemini.apiKey=
+
+# Optional: the model to use. Leave empty for the default (gemini-3.8-flash).
+# Google renames models often; current ones are listed at https://ai.google.dev/gemini-api/docs/models
+gemini.model=
