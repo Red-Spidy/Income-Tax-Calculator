@@ -1,5 +1,5 @@
 -- Income Tax Calculator: database schema
--- Matches the live taxdb on MySQL 8.0 (taken from SHOW CREATE TABLE on 2026-12-14).
+-- Matches the live taxdb on MySQL 8.0 (old_regime and new_regime taken from SHOW CREATE TABLE on 2026-12-14).
 --
 -- The app connects to jdbc:mysql://localhost:3306/taxdb and uses one table per regime:
 --   old_regime  <- "Old" regime records
@@ -32,5 +32,16 @@ CREATE TABLE IF NOT EXISTS new_regime (
     name    VARCHAR(255) NOT NULL,
     income  DOUBLE       NOT NULL,
     tax     DOUBLE       NOT NULL,
+    PRIMARY KEY (id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
+
+-- Income & ITR page: one row per saved person. The profile column holds the flags and every
+-- amount as JSON (see incometax.db.ProfileJson), so adding a new income field needs no schema change.
+CREATE TABLE IF NOT EXISTS income_profile (
+    id          INT          NOT NULL AUTO_INCREMENT,
+    name        VARCHAR(255) NOT NULL,
+    profile     JSON         NOT NULL,
+    created_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
