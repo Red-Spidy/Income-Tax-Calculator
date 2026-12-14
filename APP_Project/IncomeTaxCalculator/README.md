@@ -1,18 +1,48 @@
-## Getting Started
+# Income Tax Calculator
 
-Welcome to the VS Code Java world. Here is a guideline to help you get started to write Java code in Visual Studio Code.
+A Java Swing desktop app that calculates Indian income tax on a gross annual salary under the
+old or new regime (FY 2026-27 rules) and saves the results to MySQL.
 
-## Folder Structure
+## Folder structure
 
-The workspace contains two folders by default, where:
+```
+IncomeTaxCalculator/
+├── src/incometax/
+│   ├── tax/   Regime, TaxCalculator    – tax rules (slabs, standard deduction, 87A rebate, surcharge, cess)
+│   ├── db/    DatabaseConfig, TaxRecord, TaxRecordRepository – all MySQL access
+│   └── ui/    WelcomePage, IncomeTaxCalculator, RecordsDisplayWindow, ShowRecords – Swing screens
+├── test/incometax/tax/TaxCalculatorTest.java – self-checking tests for the tax rules
+├── resources/  images.png, db.properties.example (copy to db.properties – gitignored)
+├── sql/schema.sql – creates the taxdb database and its tables
+└── lib/        mysql-connector-j-8.4.0.jar (JDBC driver)
+```
 
-- `src`: the folder to maintain sources
-- `lib`: the folder to maintain dependencies
+## Setup
 
-Meanwhile, the compiled output files will be generated in the `bin` folder by default.
+1. Create the database: `mysql -u root -p < sql/schema.sql` (safe to re-run).
+2. Copy `resources/db.properties.example` to `resources/db.properties` and set your MySQL password.
+   Environment variables `TAXDB_URL`, `TAXDB_USER` and `TAXDB_PASSWORD` override the file.
 
-> If you want to customize the folder structure, open `.vscode/settings.json` and update the related settings there.
+## Run
 
-## Dependency Management
+In IntelliJ, run `incometax.ui.WelcomePage`. From a terminal (in this folder):
 
-The `JAVA PROJECTS` view allows you to manage your dependencies. More details can be found [here](https://github.com/microsoft/vscode-java-dependency#manage-dependencies).
+```
+javac -encoding UTF-8 -d out $(find src -name '*.java')
+java -cp "out:resources:lib/mysql-connector-j-8.4.0.jar" incometax.ui.WelcomePage
+```
+
+## Test
+
+```
+javac -encoding UTF-8 -d out $(find src test -name '*.java')
+java -cp out incometax.tax.TaxCalculatorTest
+```
+
+## Tax rules modelled
+
+Resident individual below 60, salaried. Gross salary minus standard deduction (₹75,000 new /
+₹50,000 old), slab tax, Section 87A rebate (up to ₹12 lakh taxable income in the new regime, with
+marginal relief; up to ₹5 lakh in the old regime), surcharge above ₹50 lakh (with marginal relief;
+capped at 25% in the new regime), then 4% cess. Other deductions (80C etc.), age-based exemptions
+and capital gains are not modelled.
