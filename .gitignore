@@ -1,0 +1,11 @@
+# Build output
+*.class
+bin/
+out/
+
+# Local database credentials (see resources/db.properties.example)
+db.properties
+
+# IntelliJ per-user files
+.idea/workspace.xml
+.idea/shelf/
