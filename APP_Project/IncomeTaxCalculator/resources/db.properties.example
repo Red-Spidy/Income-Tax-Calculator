@@ -1,0 +1,6 @@
+# Copy this file to db.properties (same folder) and fill in your MySQL details.
+# db.properties is gitignored, so your password stays out of git.
+# Environment variables TAXDB_URL, TAXDB_USER and TAXDB_PASSWORD override these values.
+db.url=jdbc:mysql://localhost:3306/taxdb
+db.user=root
+db.password=
