@@ -8,10 +8,10 @@ old or new regime (FY 2026-27 rules) and saves the results to MySQL.
 ```
 IncomeTaxCalculator/
 ├── src/incometax/
-│   ├── tax/   Regime, TaxCalculator    – tax rules (slabs, standard deduction, 87A rebate, surcharge, cess)
+│   ├── tax/   Regime, TaxCalculator, TaxBreakdown – tax rules (slabs, standard deduction, 87A rebate, surcharge, cess)
 │   ├── db/    DatabaseConfig, TaxRecord, TaxRecordRepository – all MySQL access
-│   └── ui/    WelcomePage, IncomeTaxCalculator, RecordsDisplayWindow, ShowRecords – Swing screens
-├── test/incometax/tax/TaxCalculatorTest.java – self-checking tests for the tax rules
+│   └── ui/    MainFrame (window + Home), CalculatorPanel (both regimes side by side), RecordsPanel, Ui (₹ formatting)
+├── test/incometax/ – self-checking tests for the tax rules (TaxCalculatorTest) and ₹ formatting (UiTest)
 ├── resources/  images.png, db.properties.example (copy to db.properties – gitignored)
 ├── sql/schema.sql – creates the taxdb database and its tables
 └── lib/        mysql-connector-j-8.4.0.jar (JDBC driver)
@@ -25,11 +25,11 @@ IncomeTaxCalculator/
 
 ## Run
 
-In IntelliJ, run `incometax.ui.WelcomePage`. From a terminal (in this folder):
+In IntelliJ, run `incometax.ui.MainFrame`. From a terminal (in this folder):
 
 ```
 javac -encoding UTF-8 -d out $(find src -name '*.java')
-java -cp "out:resources:lib/mysql-connector-j-8.4.0.jar" incometax.ui.WelcomePage
+java -cp "out:resources:lib/mysql-connector-j-8.4.0.jar" incometax.ui.MainFrame
 ```
 
 ## Test
@@ -37,6 +37,7 @@ java -cp "out:resources:lib/mysql-connector-j-8.4.0.jar" incometax.ui.WelcomePag
 ```
 javac -encoding UTF-8 -d out $(find src test -name '*.java')
 java -cp out incometax.tax.TaxCalculatorTest
+java -cp out incometax.ui.UiTest
 ```
 
 ## Tax rules modelled
