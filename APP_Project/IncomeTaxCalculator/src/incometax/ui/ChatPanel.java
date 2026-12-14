@@ -78,10 +78,9 @@ final class ChatPanel extends JPanel {
             messages.add(new Message("assistant", "Hi! Fill in your incomes on the left, then press **Suggest tax "
                     + "savings**, or ask me about any field, e.g. *What goes in 80C investments?*"));
         } else {
-            messages.add(new Message("error", "The assistant needs a Gemini API key. Copy "
-                    + "`resources/ai.properties.example` to `resources/ai.properties`, put your key in "
-                    + "`gemini.apiKey`, and restart the app (or set the GEMINI_API_KEY environment variable). "
-                    + "Everything else on this page works without it."));
+            messages.add(new Message("error", "The assistant needs a Gemini API key. Put it in the `.env` file "
+                    + "at the project root as `GEMINI_API_KEY=...` (copy `.env.example` to `.env` if you don't have "
+                    + "one) and restart the app. Everything else on this page works without it."));
             for (JComponent c : new JComponent[]{input, send, suggest, newChat}) c.setEnabled(false);
         }
         render();

@@ -81,8 +81,8 @@ public class GeminiClient {
         String detail = errorMessage(response.body());
         return switch (response.status()) {
             case 400 -> "Gemini rejected the request" + detail;
-            case 401, 403 -> "The Gemini API key was rejected. Check gemini.apiKey in resources/ai.properties" + detail;
-            case 404 -> "Gemini model '" + model + "' was not found. Set gemini.model in resources/ai.properties "
+            case 401, 403 -> "The Gemini API key was rejected. Check GEMINI_API_KEY in the .env file" + detail;
+            case 404 -> "Gemini model '" + model + "' was not found. Set GEMINI_MODEL in the .env file "
                     + "to a current model" + detail;
             case 429 -> "Gemini usage limit reached. Wait a minute and try again" + detail;
             default -> response.status() >= 500
