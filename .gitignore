@@ -3,9 +3,8 @@
 bin/
 out/
 
-# Local credentials (see resources/*.properties.example)
-db.properties
-ai.properties
+# Local secrets (copy .env.example to .env)
+.env
 
 # IntelliJ per-user files
 .idea/workspace.xml
