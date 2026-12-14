@@ -14,8 +14,28 @@ public class UiTest {
         check(13_000.21, "₹13,000");
         check(13_000.5, "₹13,001");
         check(-1_12_450, "-₹1,12,450");
-        System.out.println(failed == 0 ? "all rupee checks passed" : failed + " rupee check(s) failed");
+
+        // Chat formatting
+        html("plain text", "Hello", "Hello");
+        html("bold and italic", "**80C** saves *tax*", "<b>80C</b> saves <i>tax</i>");
+        html("HTML is escaped", "a <script> & b", "a &lt;script&gt; &amp; b");
+        html("bullet list", "Tips:\n* PPF\n- NPS", "Tips:<br><ul><li>PPF</li><li>NPS</li></ul>");
+        html("numbered list", "1. First\n2. Second", "<ol><li>First</li><li>Second</li></ol>");
+        html("heading", "## Summary", "<b>Summary</b>");
+        html("code", "Set `gemini.apiKey`", "Set <code>gemini.apiKey</code>");
+
+        System.out.println(failed == 0 ? "all rupee and chat-format checks passed" : failed + " check(s) failed");
         if (failed > 0) System.exit(1);
+    }
+
+    private static void html(String name, String markdown, String expected) {
+        String actual = ChatPanel.toHtml(markdown);
+        if (actual.equals(expected)) {
+            System.out.println("PASS  " + name);
+        } else {
+            failed++;
+            System.out.println("FAIL  " + name + ": expected " + expected + " but got " + actual);
+        }
     }
 
     private static void check(double amount, String expected) {
