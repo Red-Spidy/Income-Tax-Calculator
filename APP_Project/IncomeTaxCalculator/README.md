@@ -19,10 +19,10 @@ IncomeTaxCalculator/
 │   ├── tax/    TaxCalculator, IncomeField, IncomeProfile, ItrAdvisor, … – tax and ITR rules (no UI, no database)
 │   ├── db/     DatabaseConfig, TaxRecordRepository, IncomeProfileRepository, ProfileJson – all MySQL access
 │   ├── ai/     GeminiClient, TaxAgent, TaxTools, AiConfig – the Gemini agent and the tools it calls
-│   ├── config/ Settings – reads *.properties files and environment variables
+│   ├── config/ Settings – reads the .env file (and environment variables)
 │   └── ui/     MainFrame, CalculatorPanel, IncomePanel, ChatPanel, RecordsPanel, Ui
 ├── test/incometax/ – self-checking tests (run each class's main method)
-├── resources/  images.png, db.properties.example, ai.properties.example (copy both without .example – gitignored)
+├── resources/  images.png
 ├── sql/schema.sql – creates the taxdb database and its tables
 └── lib/        mysql-connector-j-8.4.0.jar (JDBC driver), gson-2.15.0.jar (JSON for Gemini)
 ```
@@ -30,10 +30,10 @@ IncomeTaxCalculator/
 ## Setup
 
 1. Create the database: `mysql -u root -p < sql/schema.sql` (safe to re-run; it only adds what is missing).
-2. Copy `resources/db.properties.example` to `resources/db.properties` and set your MySQL password.
-   Environment variables `TAXDB_URL`, `TAXDB_USER` and `TAXDB_PASSWORD` override the file.
-3. For the tax assistant, copy `resources/ai.properties.example` to `resources/ai.properties` and put your
-   Gemini API key in `gemini.apiKey` (or set `GEMINI_API_KEY`). Without a key, everything except the chat works.
+2. At the repository root, copy `.env.example` to `.env` and fill it in: `TAXDB_PASSWORD` for MySQL and
+   `GEMINI_API_KEY` for the tax assistant (without a key, everything except the chat works).
+   `.env` is gitignored. The app finds it in the folder it is started from or any folder above it, and a
+   real environment variable with the same name overrides the file.
 
 ## Run
 
@@ -48,7 +48,7 @@ java -cp "out:resources:lib/mysql-connector-j-8.4.0.jar:lib/gson-2.15.0.jar" inc
 
 ```
 javac -encoding UTF-8 -cp lib/gson-2.15.0.jar -d out $(find src test -name '*.java')
-for t in tax.TaxCalculatorTest tax.TotalTaxTest tax.ItrAdvisorTest db.ProfileJsonTest ai.TaxAgentTest ui.UiTest; do
+for t in config.SettingsTest tax.TaxCalculatorTest tax.TotalTaxTest tax.ItrAdvisorTest db.ProfileJsonTest ai.TaxAgentTest ui.UiTest; do
   java -cp "out:lib/gson-2.15.0.jar" incometax.$t | tail -1
 done
 ```
